@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+
+# Keep example configuration
+!.env.example
+
+# Testing
+.pytest_cache/
+.coverage
+
+# ML artifacts
+mlruns/
