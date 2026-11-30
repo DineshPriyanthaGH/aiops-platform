@@ -1,3 +1,11 @@
+from app.schemas.incident import (
+    IncidentCreate,
+    IncidentResponse,
+    IncidentSeverity,
+    IncidentStatus,
+    IncidentStatusUpdate,
+    IncidentUpdate,
+)
 from app.schemas.infrastructure import (
     InfrastructureCreate,
     InfrastructureResponse,
@@ -7,6 +15,12 @@ from app.schemas.infrastructure import (
 )
 
 __all__ = [
+    "IncidentCreate",
+    "IncidentResponse",
+    "IncidentSeverity",
+    "IncidentStatus",
+    "IncidentStatusUpdate",
+    "IncidentUpdate",
     "InfrastructureCreate",
     "InfrastructureResponse",
     "InfrastructureStatus",

@@ -323,10 +323,13 @@ class InfrastructureAPITestCase(unittest.TestCase):
         self.assertEqual(r6.status_code, 422)
 
     def test_database_error_does_not_leak_internals(self) -> None:
-        with patch.object(
-            Session,
-            "scalars",
-            side_effect=OperationalError("SELECT 1", {}, Exception("sensitive pg password")),
+        with (
+            self.assertLogs("app.services.infrastructure", level="ERROR"),
+            patch.object(
+                Session,
+                "scalars",
+                side_effect=OperationalError("SELECT 1", {}, Exception("sensitive pg password")),
+            ),
         ):
             response = asgi_request("GET", "/infrastructure")
         self.assertEqual(response.status_code, 500)

@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.api.incident import router as incident_router
 from app.api.infrastructure import router as infrastructure_router
 
 tags_metadata = [
@@ -12,6 +13,13 @@ tags_metadata = [
         "description": (
             "Manage cloud and on-premise server inventory for the AIOps platform, "
             "including registration, filtering, lifecycle status updates, and removal."
+        ),
+    },
+    {
+        "name": "Incident Management",
+        "description": (
+            "Create, query, update, transition status, and delete operational incidents "
+            "associated with managed infrastructure."
         ),
     },
 ]
@@ -52,3 +60,4 @@ async def health_check() -> dict[str, str]:
 
 
 app.include_router(infrastructure_router)
+app.include_router(incident_router)
