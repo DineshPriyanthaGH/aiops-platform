@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.incident import router as incident_router
+from app.api.incident_evidence import router as incident_evidence_router
 from app.api.infrastructure import router as infrastructure_router
 
 tags_metadata = [
@@ -20,6 +21,13 @@ tags_metadata = [
         "description": (
             "Create, query, update, transition status, and delete operational incidents "
             "associated with managed infrastructure."
+        ),
+    },
+    {
+        "name": "Incident Evidence Management",
+        "description": (
+            "Attach, query, update, and remove structured operational evidence "
+            "(metrics, logs, events, traces, snapshots) linked to incidents."
         ),
     },
 ]
@@ -61,3 +69,4 @@ async def health_check() -> dict[str, str]:
 
 app.include_router(infrastructure_router)
 app.include_router(incident_router)
+app.include_router(incident_evidence_router)
