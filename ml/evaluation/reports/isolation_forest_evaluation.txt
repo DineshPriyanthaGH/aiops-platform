@@ -1,0 +1,19 @@
+Isolation Forest Evaluation
+
+Test samples: 87841
+Features: 25
+Accuracy: 0.7375
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      Normal       0.76      0.93      0.84     63460
+     Anomaly       0.57      0.23      0.33     24381
+
+    accuracy                           0.74     87841
+   macro avg       0.66      0.58      0.58     87841
+weighted avg       0.71      0.74      0.70     87841
+
+Confusion Matrix:
+[[59126  4334]
+ [18720  5661]]

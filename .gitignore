@@ -20,3 +20,18 @@ venv/
 
 # ML artifacts
 mlruns/
+
+# ML datasets
+ml/data/psm/*.csv
+ml/data/psm/processed/
+
+# Trained ML models
+ml/models/*.joblib
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
