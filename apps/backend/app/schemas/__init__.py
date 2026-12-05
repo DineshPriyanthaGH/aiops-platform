@@ -19,8 +19,15 @@ from app.schemas.infrastructure import (
     InfrastructureStatusUpdate,
     InfrastructureUpdate,
 )
+from app.schemas.monitoring import (
+    DiskMetricReading,
+    MetricReading,
+    MonitoringMetricsResponse,
+    TargetHealth,
+)
 
 __all__ = [
+    "DiskMetricReading",
     "EvidenceType",
     "IncidentCreate",
     "IncidentEvidenceCreate",
@@ -36,4 +43,7 @@ __all__ = [
     "InfrastructureStatus",
     "InfrastructureStatusUpdate",
     "InfrastructureUpdate",
+    "MetricReading",
+    "MonitoringMetricsResponse",
+    "TargetHealth",
 ]

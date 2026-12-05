@@ -1,8 +1,13 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.api.incident import router as incident_router
 from app.api.incident_evidence import router as incident_evidence_router
 from app.api.infrastructure import router as infrastructure_router
+from app.api.monitoring import router as monitoring_router
+from app.services.monitoring import close_monitoring_service
 
 tags_metadata = [
     {
@@ -30,13 +35,28 @@ tags_metadata = [
             "(metrics, logs, events, traces, snapshots) linked to incidents."
         ),
     },
+    {
+        "name": "Monitoring",
+        "description": (
+            "Query live infrastructure metrics and scrape target health from Prometheus."
+        ),
+    },
 ]
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Manage shared async resources across the FastAPI application lifecycle."""
+    yield
+    await close_monitoring_service()
+
 
 app = FastAPI(
     title="AIOps Platform API",
     description="Intelligent Cloud Operations and Automated Incident Management Platform",
     version="1.0.0",
     openapi_tags=tags_metadata,
+    lifespan=lifespan,
 )
 
 
@@ -70,3 +90,4 @@ async def health_check() -> dict[str, str]:
 app.include_router(infrastructure_router)
 app.include_router(incident_router)
 app.include_router(incident_evidence_router)
+app.include_router(monitoring_router)

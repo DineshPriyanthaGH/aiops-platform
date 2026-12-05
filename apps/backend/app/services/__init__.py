@@ -22,9 +22,27 @@ from app.services.infrastructure import (
     update_infrastructure,
     update_infrastructure_status,
 )
+from app.services.monitoring import (
+    MonitoringError,
+    PrometheusAPIError,
+    PrometheusConnectionError,
+    PrometheusHTTPError,
+    PrometheusMonitoringService,
+    build_windows_disk_usage_query,
+    close_monitoring_service,
+    get_monitoring_service,
+    get_prometheus_url,
+)
 
 __all__ = [
     "DatabaseOperationError",
+    "MonitoringError",
+    "PrometheusAPIError",
+    "PrometheusConnectionError",
+    "PrometheusHTTPError",
+    "PrometheusMonitoringService",
+    "build_windows_disk_usage_query",
+    "close_monitoring_service",
     "create_evidence",
     "create_incident",
     "create_infrastructure",
@@ -36,6 +54,8 @@ __all__ = [
     "get_incident_by_id",
     "get_incidents",
     "get_infrastructure_by_id",
+    "get_monitoring_service",
+    "get_prometheus_url",
     "list_infrastructure",
     "update_evidence",
     "update_incident",
