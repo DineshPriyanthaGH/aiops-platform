@@ -15,6 +15,32 @@ from app.services.infrastructure import DatabaseOperationError
 
 logger = logging.getLogger(__name__)
 
+def add_evidence(
+    db: Session,
+    incident_id: int,
+    data: IncidentEvidenceCreate,
+) -> IncidentEvidence | None:
+    """Add evidence without committing; caller manages the transaction."""
+
+    incident = db.get(Incident, incident_id)
+
+    if incident is None:
+        return None
+
+    payload = data.model_dump()
+
+    if isinstance(payload.get("evidence_type"), EvidenceType):
+        payload["evidence_type"] = payload["evidence_type"].value
+
+    evidence = IncidentEvidence(
+        incident_id=incident_id,
+        **payload,
+    )
+
+    db.add(evidence)
+    db.flush()
+
+    return evidence
 
 def create_evidence(
     db: Session,

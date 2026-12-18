@@ -55,6 +55,31 @@ def get_incident_by_id(db: Session, incident_id: int) -> Incident | None:
         logger.exception("Failed to retrieve incident id=%s", incident_id)
         raise DatabaseOperationError("Failed to retrieve incident.") from exc
 
+def add_incident(
+    db: Session,
+    data: IncidentCreate,
+) -> Incident | None:
+    """Add an incident without committing; caller manages the transaction."""
+
+    infrastructure = db.get(
+        Infrastructure,
+        data.infrastructure_id,
+    )
+
+    if infrastructure is None:
+        return None
+
+    payload = data.model_dump()
+
+    if isinstance(payload.get("severity"), IncidentSeverity):
+        payload["severity"] = payload["severity"].value
+
+    incident = Incident(**payload)
+
+    db.add(incident)
+    db.flush()
+
+    return incident
 
 def create_incident(db: Session, data: IncidentCreate) -> Incident | None:
     """Create a new incident if the referenced infrastructure exists; otherwise return None."""
