@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy import (
     BigInteger,
     ForeignKey,
+    Index,
     Integer,
     String,
     TIMESTAMP,
@@ -16,6 +17,16 @@ from app.database import Base
 
 class Incident(Base):
     __tablename__ = "incidents"
+    __table_args__ = (
+        Index(
+            "uq_incidents_active_infra_title",
+            "infrastructure_id",
+            "title",
+            unique=True,
+            postgresql_where=text("status IN ('open', 'investigating')"),
+            sqlite_where=text("status IN ('open', 'investigating')"),
+        ),
+    )
 
     id: Mapped[int] = mapped_column(
         BigInteger().with_variant(Integer, "sqlite"),

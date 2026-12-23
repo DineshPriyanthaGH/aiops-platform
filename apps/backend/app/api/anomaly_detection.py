@@ -2,21 +2,18 @@ import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.incident import Incident
 from app.schemas.anomaly_detection import (
     AnomalyDetectionRequest,
     AnomalyDetectionResponse,
 )
-from app.schemas.incident import IncidentCreate, IncidentSeverity
 from app.services.anomaly_detection import (
     AnomalyDetectionError,
     cpu_anomaly_service,
 )
-from app.services.incident import create_incident
+from app.services.anomaly_incident import create_anomaly_incident_with_evidence
 from app.services.infrastructure import DatabaseOperationError
 from app.services.monitoring import (
     PrometheusAPIError,
@@ -32,8 +29,6 @@ router = APIRouter(
     prefix="/anomaly",
     tags=["Anomaly Detection"],
 )
-
-INCIDENT_TITLE = "CPU Anomaly Detected"
 
 
 @router.post(
@@ -62,45 +57,30 @@ async def detect_cpu_anomaly(
 
         incident_created = False
         incident_id = None
-        # 3. Create an incident if an anomaly is detected
-        if prediction["prediction"] == "anomaly":
 
-            existing_incident = db.scalar(
-                select(Incident).where(
-                    Incident.infrastructure_id == request.infrastructure_id,
-                    Incident.title == INCIDENT_TITLE,
-                    Incident.status.in_(["open", "investigating"]),
-                )
+        # 3. Create or reuse an active incident and attach metric evidence
+        if prediction["prediction"] == "anomaly":
+            incident, incident_created = create_anomaly_incident_with_evidence(
+                db,
+                infrastructure_id=request.infrastructure_id,
+                cpu_metric=cpu_metric,
+                prediction=prediction,
             )
 
-            if existing_incident:
-                incident_id = existing_incident.id
-                message = "CPU anomaly detected. An active incident already exists."
-
-            else:
-                incident = create_incident(
-                    db,
-                    IncidentCreate(
-                        infrastructure_id=request.infrastructure_id,
-                        title=INCIDENT_TITLE,
-                        description=(
-                            f"Random Forest detected abnormal CPU usage. "
-                            f"Current CPU usage: {cpu_usage}%."
-                        ),
-                        severity=IncidentSeverity.HIGH,
-                    ),
+            if incident is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Infrastructure not found.",
                 )
 
-                if incident is None:
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail="Infrastructure not found.",
-                    )
-
-                incident_created = True
-                incident_id = incident.id
-                message = "CPU anomaly detected. Incident created."
-
+            incident_id = incident.id
+            if incident_created:
+                message = "CPU anomaly detected. Incident created and evidence attached."
+            else:
+                message = (
+                    "CPU anomaly detected. "
+                    "Evidence attached to existing active incident."
+                )
         else:
             message = "No CPU anomaly detected."
 

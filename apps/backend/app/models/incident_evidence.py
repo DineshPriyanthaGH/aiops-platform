@@ -4,6 +4,7 @@ from typing import Any
 from sqlalchemy import (
     BigInteger,
     ForeignKey,
+    Index,
     Integer,
     JSON,
     String,
@@ -19,6 +20,19 @@ from app.database import Base
 
 class IncidentEvidence(Base):
     __tablename__ = "incident_evidence"
+    __table_args__ = (
+        Index(
+            "uq_incident_evidence_dedup_observation",
+            "incident_id",
+            "evidence_type",
+            "source",
+            "title",
+            "observed_at",
+            unique=True,
+            postgresql_where=text("observed_at IS NOT NULL AND source IS NOT NULL"),
+            sqlite_where=text("observed_at IS NOT NULL AND source IS NOT NULL"),
+        ),
+    )
 
     id: Mapped[int] = mapped_column(
         BigInteger().with_variant(Integer, "sqlite"),

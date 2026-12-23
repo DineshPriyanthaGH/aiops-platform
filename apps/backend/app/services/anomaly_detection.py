@@ -51,67 +51,67 @@ class CPUAnomalyDetectionService:
                 "Failed to load CPU anomaly detection model."
             ) from exc
 
-async def get_live_cpu_usage(
-    self,
-    monitoring_service: PrometheusMonitoringService,
-) -> dict[str, Any]:
-    cpu_query = (
-        '100 * (1 - avg by(instance) '
-        '(rate(node_cpu_seconds_total{mode="idle"}[1m])))'
-    )
-
-    results = await monitoring_service.query(cpu_query)
-
-    if not results:
-        raise AnomalyDetectionError(
-            "CPU usage metric is unavailable from Prometheus."
+    async def get_live_cpu_usage(
+        self,
+        monitoring_service: PrometheusMonitoringService,
+    ) -> dict[str, Any]:
+        cpu_query = (
+            '100 * (1 - avg by(instance) '
+            '(rate(node_cpu_seconds_total{mode="idle"}[1m])))'
         )
 
-    # Current experimental setup: single Node Exporter target.
-    result = results[0]
+        results = await monitoring_service.query(cpu_query)
 
-    if not isinstance(result, dict):
-        raise AnomalyDetectionError(
-            "Prometheus returned an invalid CPU metric result."
-        )
+        if not results:
+            raise AnomalyDetectionError(
+                "CPU usage metric is unavailable from Prometheus."
+            )
 
-    value_pair = result.get("value")
-    labels = result.get("metric", {})
+        # Current experimental setup: single Node Exporter target.
+        result = results[0]
 
-    if not isinstance(value_pair, list) or len(value_pair) < 2:
-        raise AnomalyDetectionError(
-            "Prometheus returned an invalid CPU metric value."
-        )
+        if not isinstance(result, dict):
+            raise AnomalyDetectionError(
+                "Prometheus returned an invalid CPU metric result."
+            )
 
-    try:
-        cpu_usage = float(value_pair[1])
-        metric_timestamp = float(value_pair[0])
-    except (TypeError, ValueError) as exc:
-        raise AnomalyDetectionError(
-            "Prometheus returned a non-numeric CPU metric."
-        ) from exc
+        value_pair = result.get("value")
+        labels = result.get("metric", {})
 
-    if not 0 <= cpu_usage <= 100:
-        raise AnomalyDetectionError(
-            "Prometheus returned an invalid CPU usage value."
-        )
+        if not isinstance(value_pair, list) or len(value_pair) < 2:
+            raise AnomalyDetectionError(
+                "Prometheus returned an invalid CPU metric value."
+            )
 
-    if not isinstance(labels, dict):
-        raise AnomalyDetectionError(
-            "Prometheus returned invalid CPU metric labels."
-        )
+        try:
+            cpu_usage = float(value_pair[1])
+            metric_timestamp = float(value_pair[0])
+        except (TypeError, ValueError) as exc:
+            raise AnomalyDetectionError(
+                "Prometheus returned a non-numeric CPU metric."
+            ) from exc
 
-    return {
-        "cpu_usage_percent": round(cpu_usage, 2),
-        "prometheus_query": cpu_query,
-        "instance": labels.get("instance"),
-        "job": labels.get("job"),
-        "metric_timestamp": datetime.fromtimestamp(
-            metric_timestamp,
-            tz=timezone.utc,
-        ),
-        "collected_at": datetime.now(timezone.utc),
-    }
+        if not 0 <= cpu_usage <= 100:
+            raise AnomalyDetectionError(
+                "Prometheus returned an invalid CPU usage value."
+            )
+
+        if not isinstance(labels, dict):
+            raise AnomalyDetectionError(
+                "Prometheus returned invalid CPU metric labels."
+            )
+
+        return {
+            "cpu_usage_percent": round(cpu_usage, 2),
+            "prometheus_query": cpu_query,
+            "instance": labels.get("instance"),
+            "job": labels.get("job"),
+            "metric_timestamp": datetime.fromtimestamp(
+                metric_timestamp,
+                tz=timezone.utc,
+            ),
+            "collected_at": datetime.now(timezone.utc),
+        }
     
     def predict(self, cpu_usage_percent: float) -> dict:
         if self.model is None:
